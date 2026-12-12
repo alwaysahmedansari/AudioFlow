@@ -78,7 +78,9 @@ jobs:
           SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
       - name: Install Android NDK
-        run: sdkmanager 'ndk;28.1.13356709'
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          "$SDKMANAGER" 'ndk;28.1.13356709'
       - name: Install pinned dependencies
         run: bun install --frozen-lockfile
       - name: Generate Android project
