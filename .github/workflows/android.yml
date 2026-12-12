@@ -1,0 +1,118 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audioflow-main-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      UPSTREAM_REV: 3449a75316998d494d7f91731fe58759b2053968
+      APP_DISTRIBUTION: github
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test AudioFlow patch helpers
+        run: python3 -m unittest discover -s tools -p 'test_audioflow.py' -v
+      - name: Import pinned upstream and apply AudioFlow changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f docs/AUDIOFLOW-ENGINE-SHA256.json ]; then
+            upstream=$(mktemp -d)
+            snapshot=$(mktemp -d)
+            git -C "$upstream" init -q
+            git -C "$upstream" remote add origin https://github.com/sayampy/deepdenoiser.git
+            git -C "$upstream" fetch --depth=1 origin "$UPSTREAM_REV"
+            test "$(git -C "$upstream" rev-parse FETCH_HEAD)" = "$UPSTREAM_REV"
+            git -C "$upstream" archive FETCH_HEAD | tar -xf - -C "$snapshot"
+            # Keep only our own workflows; don't import unrelated automation.
+            rm -rf "$snapshot/.github" "$snapshot/modules/AudioProcessorModule/android/build" "$snapshot/.vscode"
+            cp -a "$snapshot"/. .
+            python3 tools/audioflow_patch.py .
+            git config user.name 'AudioFlow build bot'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -A
+            git add -f assets/model assets/generated bun.lock
+            git commit -m 'Import DeepDenoiser GPL source and apply AudioFlow 0.1.0 UI changes'
+          else
+            python3 tools/audioflow_patch.py . --verify
+          fi
+          git archive --format=zip --output="$RUNNER_TEMP/AudioFlow-source.zip" HEAD
+      - name: Publish imported source to main
+        id: publish_source
+        continue-on-error: true
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            git push origin HEAD:main
+          fi
+      - name: Upload corresponding source
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioFlow-source
+          path: ${{ runner.temp }}/AudioFlow-source.zip
+          if-no-files-found: error
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+      - name: Install Android NDK
+        run: sdkmanager 'ndk;28.1.13356709'
+      - name: Install pinned dependencies
+        run: bun install --frozen-lockfile
+      - name: Generate Android project
+        run: bunx expo prebuild --platform android --no-install
+      - name: Build standalone Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+      - name: Verify and package test APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(find android/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n 1)
+          test -n "$apk"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -x "$signer"
+          mkdir -p dist
+          if "$signer" verify "$apk"; then
+            cp "$apk" dist/AudioFlow-0.1.0.apk
+          else
+            keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/audioflow-test.jks" -storepass android -keypass android -alias androiddebugkey -dname 'CN=AudioFlow Test' -keyalg RSA -keysize 2048 -validity 10000
+            "$(dirname "$signer")/zipalign" -f 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+            "$signer" sign --ks "$RUNNER_TEMP/audioflow-test.jks" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out dist/AudioFlow-0.1.0.apk "$RUNNER_TEMP/aligned.apk"
+          fi
+          "$signer" verify --verbose dist/AudioFlow-0.1.0.apk
+      - name: Upload AudioFlow APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioFlow-APK
+          path: dist/AudioFlow-0.1.0.apk
+          if-no-files-found: error
+      - name: Summarize source publication
+        if: always()
+        run: |
+          echo 'This is a test APK, not a Play Store signed release.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'If source push failed, use the AudioFlow-source artifact to retain corresponding source.' >> "$GITHUB_STEP_SUMMARY"
