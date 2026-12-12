@@ -1,0 +1,124 @@
+{
+  "expo": {
+    "icon": "./assets/images/icon.png",
+    "scheme": "audioflow",
+    "userInterfaceStyle": "automatic",
+    "platforms": [
+      "android"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.alwaysahmedansari.audioflow"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1A73E8",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      "./plugins/withNdkVersion",
+      "./plugins/DisableDependencyInfo",
+      "./plugins/withOnnxruntime",
+      "./plugins/withLargeHeap",
+      "./plugins/withDistributionAutolinking",
+      "expo-router",
+      "expo-dev-client",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": [
+              "arm64-v8a",
+              "x86_64"
+            ],
+            "enableBundleCompression": true,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "enablePngCrunchInReleaseBuilds": true,
+            "extraProguardRules": "-keep class expo.modules.ui.** { *; }\n-keep class ai.onnxruntime.** { *; }\n-keep class com.linkedin.android.litr.** { *; }\n-keep class * implements expo.modules.core.interfaces.ReactActivityLifecycleListener { *; }\n-keep class expo.modules.sharing.** { *; }\n-keep class expo.modules.audioprocessormodule.** { *; }\n-keep class expo.modules.dynamiccolormodule.** { *; }\n-keep class net.siteed.** { *; }"
+          },
+          "shared": {
+            "useHermesV1": true
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1A73E8",
+          "dark": {
+            "backgroundColor": "#1A73E8"
+          }
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      [
+        "expo-media-library",
+        {
+          "isAccessMediaLocationEnabled": true,
+          "granularPermissions": [
+            "audio",
+            "video"
+          ]
+        }
+      ],
+      "expo-asset",
+      "expo-video",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow AudioFlow to record and clean your voice.",
+          "enableBackgroundRecording": true
+        }
+      ],
+      [
+        "@siteed/audio-studio",
+        {
+          "enableBackgroundAudio": true,
+          "enableNotifications": true,
+          "enablePhoneStateHandling": false,
+          "enableDeviceDetection": false
+        }
+      ],
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "video/*",
+              "audio/*",
+              "video/x-matroska",
+              "video/mp2t",
+              "video/x-msvideo",
+              "video/mpeg",
+              "audio/x-matroska",
+              "application/ogg"
+            ]
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}

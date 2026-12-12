@@ -1,11 +1,23 @@
-# AudioFlow — bootstrap
+# AudioFlow
 
-Independent GPL-3.0 derivative of [DeepDenoiser by Sayampy](https://github.com/sayampy/deepdenoiser). Our source: https://github.com/alwaysahmedansari/AudioFlow
+Independent Android audio enhancement app, derived from [DeepDenoiser by Sayampy](https://github.com/sayampy/deepdenoiser).
 
-## Start
-1. Upload the contents of this folder to the empty AudioFlow repository, including `.github/workflows/android.yml` and `tools/`. Do not upload only the ZIP itself.
-2. Commit to `main` after all files are in place (or run Actions → Android APK → Run workflow afterwards).
-3. The workflow downloads a pinned upstream Git commit, preserves the original source and license, applies our patch, tests AI file integrity, attempts to commit the imported source, and builds an installable test APK without EAS credentials. GitHub Actions must be enabled. Repository/org settings must allow the workflow token to write contents if automatic source publication is desired.
-4. Open the run's artifacts: `AudioFlow-source` contains corresponding source; `AudioFlow-APK` contains the APK only after a successful build. If source publication is denied, upload the corresponding source manually before distributing binaries.
+## Original work
+DeepDenoiser's native media pipeline, AI inference, audio/video denoising, live recording, export and model management are inherited. The bundled DeepFilterNet3 and optional DPDFNet/GTCRN models are credited to their respective authors. See original README in `docs/UPSTREAM-README.md`, model metadata, dependency notices and `LICENSE`.
 
-The imported version preserves the existing AI engine and model assets. It includes revised branding, home, About, a blue/white theme with dark mode, both repositories, disabled inherited analytics and donation prompts. The original author's credit and optional support link remain. New EQ, waveform, batch processing and other audio features are not claimed. Optional model downloads need internet. Full Android build and real device tests are outstanding; signing is for testing only and may not be stable across builds. Do not publish on Play until the licenses, data safety and permission behavior are reviewed.
+## AudioFlow changes — 0.1.0 development preview
+- Separate Android application ID, name and icon.
+- Blue/white Material-inspired palette, refreshed home and About screens; system light/dark appearance and optional dynamic colors remain available.
+- Both project links, explicit attribution and original author support link.
+- Inherited analytics calls disabled; donation prompts and automatic upstream updates disabled by default.
+- GitHub Actions import, integrity checks and Android APK build without EAS credentials.
+
+No new denoising algorithm, equalizer, waveform editor or batch export is claimed in this version. Native device and listening tests are still required. Optional model downloads need a network connection.
+
+## Source and license
+Upstream revision: `3449a75316998d494d7f91731fe58759b2053968`. Modified files and original sources are provided under GPL-3.0, with original copyright and third-party notices retained. See `LICENSE` and `docs/UPSTREAM-PRIVACY.md`. Verify individual model/dependency redistribution obligations before public release. This derivative is not endorsed by Sayampy.
+
+## Build
+See Actions → Android APK. A successful run provides the test APK and corresponding source. The APK is a development preview, not a Play Store release.
+
+AudioFlow: https://github.com/alwaysahmedansari/AudioFlow
