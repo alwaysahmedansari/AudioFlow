@@ -80,3 +80,7 @@ TODOS.md
 .copilot/
 .cortexkit/
 /.build-tmp/
+
+# Python (tools/)
+__pycache__/
+*.pyc
